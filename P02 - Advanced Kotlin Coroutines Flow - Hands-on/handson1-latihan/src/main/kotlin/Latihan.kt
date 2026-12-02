@@ -22,7 +22,19 @@ fun main() = runBlocking {
 
     val startTime = System.currentTimeMillis()
 
-    // Kode kamu di sini...
+    val profile = async {
+        fetchUserProfile("1")
+    }
+
+    val posts = async {
+        fetchUserPosts("1")
+    }
+
+    val hasilProfile = profile.await()
+    val hasilPosts = posts.await()
+
+    println(hasilProfile)
+    println("Posts: $hasilPosts")
 
     val endTime = System.currentTimeMillis()
     println("Waktu: ${endTime - startTime}ms")
