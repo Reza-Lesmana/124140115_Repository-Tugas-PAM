@@ -1,3 +1,4 @@
+
 package com.itera.pam.p1.latihan
 
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,8 @@ import com.itera.pam.p1.getPlatformName
 
 fun getGreetingMessage(): String {
     // Kode kamu di sini...
-    return "TODO: lengkapi getGreetingMessage()"
+    val platform = getPlatformName()
+    return "Halo dari $platform!"
 }
 
 @Composable

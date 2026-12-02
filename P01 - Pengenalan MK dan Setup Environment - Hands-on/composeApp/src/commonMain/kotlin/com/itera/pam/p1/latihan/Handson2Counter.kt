@@ -1,3 +1,4 @@
+
 package com.itera.pam.p1.latihan
 
 import androidx.compose.foundation.layout.Column
@@ -6,6 +7,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
@@ -20,15 +25,17 @@ fun Handson2Screen() {
     //         var count by remember { mutableStateOf(0) }
     // (butuh import androidx.compose.runtime.getValue/setValue/mutableStateOf/remember)
 
+    var count by remember { mutableStateOf(0) }
+
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Hands-on 2: Counter")
-        Text("Nilai: ???") // TODO 2: ganti "???" dengan nilai count
+        Text("Nilai: $count") // TODO 2: ganti "???" dengan nilai count
 
         Row {
-            Button(onClick = { /* TODO 3: tambah count */ }) {
+            Button(onClick = { count++ }) { // TODO 3: tambah count
                 Text("+")
             }
-            Button(onClick = { /* TODO 4: kurangi count */ }) {
+            Button(onClick = { count-- }) { // TODO 4: kurangi count
                 Text("-")
             }
         }
