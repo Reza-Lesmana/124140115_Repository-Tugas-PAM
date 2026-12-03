@@ -4,12 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.LocationOn
@@ -20,17 +23,18 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,73 +45,87 @@ fun MyProfileApp(
     viewModel: ProfileViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var isEditing by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = Modifier.padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        if (isEditing) {
-            EditProfileForm(
-                uiState = uiState,
-                onSave = { name, job, bio, email, phone, location ->
-                    viewModel.updateProfile(
-                        name = name,
-                        job = job,
-                        bio = bio,
-                        email = email,
-                        phone = phone,
-                        location = location
-                    )
-                    isEditing = false
-                }
-            )
-
-            Button(onClick = { isEditing = false }) {
-                Text("Batal")
-            }
+    MaterialTheme(
+        colorScheme = if (uiState.isDarkMode) {
+            darkColorScheme()
         } else {
-            ProfileHeader(
-                name = uiState.name,
-                job = uiState.job
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Text(
-                text = "Tentang Saya",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = uiState.bio,
-                color = Color.Gray
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            ProfileCard(
-                email = uiState.email,
-                phone = uiState.phone,
-                location = uiState.location
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Button(onClick = { isEditing = true }) {
-                Text("Edit Profile")
-            }
+            lightColorScheme()
         }
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
 
-        Spacer(modifier = Modifier.height(8.dp))
+                // Header profil
+                ProfileHeader(
+                    name = uiState.name,
+                    job = uiState.job
+                )
 
-        Button(onClick = { viewModel.toggleDarkMode() }) {
-            Text(
-                if (uiState.isDarkMode) "Light Mode" else "Dark Mode"
-            )
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Bio profil
+                Text(
+                    text = "Tentang Saya",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = uiState.bio,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Informasi profil
+                ProfileCard(
+                    email = uiState.email,
+                    phone = uiState.phone,
+                    location = uiState.location
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                // Tombol dark mode
+                Button(
+                    onClick = {
+                        viewModel.toggleDarkMode()
+                    }
+                ) {
+                    Text(
+                        text = if (uiState.isDarkMode) {
+                            "Light Mode"
+                        } else {
+                            "Dark Mode"
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Form edit profil
+                EditProfileForm(
+                    uiState = uiState,
+                    onNameChange = viewModel::updateName,
+                    onJobChange = viewModel::updateJob,
+                    onBioChange = viewModel::updateBio,
+                    onEmailChange = viewModel::updateEmail,
+                    onPhoneChange = viewModel::updatePhone,
+                    onLocationChange = viewModel::updateLocation
+                )
+            }
         }
     }
 }
@@ -117,7 +135,9 @@ fun ProfileHeader(
     name: String,
     job: String
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Box(
             modifier = Modifier
                 .size(120.dp)
@@ -138,12 +158,13 @@ fun ProfileHeader(
         Text(
             text = name,
             fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(
             text = job,
-            color = Color.Gray
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -157,37 +178,62 @@ fun ProfileCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        elevation = CardDefaults.cardElevation(4.dp)
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 4.dp
+        ),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            InfoItem(Icons.Default.Email, "Email", email)
-            InfoItem(Icons.Default.Phone, "Phone", phone)
-            InfoItem(Icons.Default.LocationOn, "Location", location)
+        Column(
+            modifier = Modifier.padding(16.dp)
+        ) {
+            InfoItem(
+                icon = Icons.Default.Email,
+                title = "Email",
+                value = email
+            )
+
+            InfoItem(
+                icon = Icons.Default.Phone,
+                title = "Phone",
+                value = phone
+            )
+
+            InfoItem(
+                icon = Icons.Default.LocationOn,
+                title = "Location",
+                value = location
+            )
         }
     }
 }
 
 @Composable
 fun InfoItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     title: String,
     value: String
 ) {
-    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+    Column(
+        modifier = Modifier.padding(vertical = 8.dp)
+    ) {
         Icon(
             imageVector = icon,
-            contentDescription = title
+            contentDescription = title,
+            tint = MaterialTheme.colorScheme.primary
         )
 
         Text(
             text = title,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 14.sp
         )
 
         Text(
             text = value,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

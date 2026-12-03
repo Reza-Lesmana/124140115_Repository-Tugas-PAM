@@ -8,44 +8,75 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 // Latihan 1: Counter App dengan State (slide P4 hal. 29)
-// Tugas: Buat counter dengan increment, decrement, dan reset.
+// Counter dengan increment, decrement, dan reset.
 //
 // Checklist:
-// [ ] State dengan remember
-// [ ] mutableStateOf(0)
-// [ ] Text untuk display
-// [ ] Button increment (+1)
-// [ ] Button decrement (-1)
-// [ ] Button reset (ke 0)
-// [ ] Disable decrement jika 0
+// [x] State dengan remember
+// [x] mutableStateOf(0)
+// [x] Text untuk display
+// [x] Button increment (+1)
+// [x] Button decrement (-1)
+// [x] Button reset (ke 0)
+// [x] Disable decrement jika 0
 
 @Composable
 fun Handson1Screen() {
     // TODO: Deklarasikan state untuk count
     // var count by remember { mutableStateOf(0) }
+    // TODO selesai: state count menggunakan remember dan mutableStateOf.
+    var count by remember { mutableStateOf(0) }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text("Latihan 1: Counter App dengan State")
 
         // TODO: Tampilkan nilai count, contoh: Text("Count: $count")
+        // TODO selesai: menampilkan nilai count.
+        Text("Count: $count")
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { /* TODO: decrement, jangan sampai < 0 */ }) {
+            Button(
+                onClick = {
+                    // TODO: decrement, jangan sampai < 0
+                    // TODO selesai: nilai tidak boleh kurang dari 0.
+                    if (count > 0) count--
+                },
+                enabled = count > 0
+            ) {
                 Text("-")
             }
-            Button(onClick = { /* TODO: increment */ }) {
+
+            Button(
+                onClick = {
+                    // TODO: increment
+                    // TODO selesai: menambah nilai count.
+                    count++
+                }
+            ) {
                 Text("+")
             }
-            Button(onClick = { /* TODO: reset ke 0 */ }) {
+
+            Button(
+                onClick = {
+                    // TODO: reset ke 0
+                    // TODO selesai: mengembalikan nilai count menjadi 0.
+                    count = 0
+                }
+            ) {
                 Text("Reset")
             }
         }
