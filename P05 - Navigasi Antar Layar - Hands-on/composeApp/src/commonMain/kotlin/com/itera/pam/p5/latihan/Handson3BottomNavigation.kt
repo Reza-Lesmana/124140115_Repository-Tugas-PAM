@@ -1,10 +1,12 @@
 package com.itera.pam.p5.latihan
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -58,10 +60,23 @@ fun Handson3Screen() {
                             //     launchSingleTop = true
                             //     restoreState = true
                             // }
-                            navController.navigate(tab.route)
+
+                            // Implementasi perbaikan TODO:
+                            navController.navigate(tab.route) {
+                                popUpTo(
+                                    navController.graph.findStartDestination().id
+                                ) {
+                                    saveState = true
+                                }
+
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         },
                         icon = { },
-                        label = { Text(tab.label) }
+                        label = {
+                            Text(tab.label)
+                        }
                     )
                 }
             }
@@ -72,9 +87,17 @@ fun Handson3Screen() {
             startDestination = "home",
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable("home") { Text("Halaman Home") }
-            composable("search") { Text("Halaman Search") }
-            composable("profil") { Text("Halaman Profil") }
+            composable("home") {
+                Text("Halaman Home")
+            }
+
+            composable("search") {
+                Text("Halaman Search")
+            }
+
+            composable("profil") {
+                Text("Halaman Profil")
+            }
         }
     }
 }

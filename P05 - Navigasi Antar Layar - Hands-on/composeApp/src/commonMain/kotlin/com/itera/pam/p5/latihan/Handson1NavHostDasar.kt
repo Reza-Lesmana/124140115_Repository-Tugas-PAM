@@ -25,19 +25,32 @@ fun Handson1Screen() {
     // TODO 2: Di dalamnya, daftarkan composable("home") { HomeScreen(navController) }
     // TODO 3: Daftarkan juga composable("detail") { DetailScreen(navController) }
 
-    Text(
-        "Belum diimplementasikan — lengkapi TODO 1-3 di atas",
-        modifier = Modifier.padding(16.dp)
-    )
+    // Implementasi TODO 1-3:
+    NavHost(
+        navController = navController,
+        startDestination = "home"
+    ) {
+        composable("home") {
+            HomeScreen(navController)
+        }
+
+        composable("detail") {
+            DetailScreen(navController)
+        }
+    }
 }
 
 @Composable
 private fun HomeScreen(navController: NavHostController) {
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Home Screen")
-        Button(onClick = {
-            // TODO 4: Navigasi ke "detail" dengan navController.navigate("detail")
-        }) {
+
+        Button(
+            onClick = {
+                // TODO 4: Navigasi ke "detail" dengan navController.navigate("detail")
+                navController.navigate("detail")
+            }
+        ) {
             Text("Buka Detail")
         }
     }
@@ -47,9 +60,13 @@ private fun HomeScreen(navController: NavHostController) {
 private fun DetailScreen(navController: NavHostController) {
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Detail Screen")
-        Button(onClick = {
-            // TODO 5: Kembali ke layar sebelumnya dengan navController.popBackStack()
-        }) {
+
+        Button(
+            onClick = {
+                // TODO 5: Kembali ke layar sebelumnya dengan navController.popBackStack()
+                navController.popBackStack()
+            }
+        ) {
             Text("< Kembali")
         }
     }
