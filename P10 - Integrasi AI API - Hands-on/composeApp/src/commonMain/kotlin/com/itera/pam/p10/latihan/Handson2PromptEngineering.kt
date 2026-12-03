@@ -26,32 +26,52 @@ fun buildPrompt(userInput: String): String {
     // TODO 2: Gabungkan systemInstruction + userInput jadi satu prompt lengkap
     //         (mis. dipisah baris kosong), lalu return hasilnya.
 
-    return userInput // TODO: masih mengembalikan input mentah, belum ada instruksi sistem
+    val systemInstruction = """
+        Kamu adalah asisten pembelajaran Kotlin Multiplatform.
+        Jawab menggunakan Bahasa Indonesia yang mudah dipahami.
+        Berikan jawaban singkat, maksimal 2 kalimat.
+        Jika pertanyaan meminta contoh kode, berikan contoh sederhana dan relevan.
+    """.trimIndent()
+
+    return "$systemInstruction\n\nPertanyaan pengguna:\n${userInput.trim()}"
 }
 
 private val mockRepository = MockAiRepository()
 
 @Composable
 fun Handson2Screen() {
-    var input by remember { mutableStateOf("Apa itu Kotlin Multiplatform?") }
+    var input by remember {
+        mutableStateOf("Apa itu Kotlin Multiplatform?")
+    }
     var promptPreview by remember { mutableStateOf("") }
     var answer by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Hands-on 2: Prompt Engineering")
-        OutlinedTextField(value = input, onValueChange = { input = it }, label = { Text("Pertanyaan") })
-        Button(onClick = {
-            promptPreview = buildPrompt(input)
-            scope.launch {
-                answer = mockRepository.ask(promptPreview).getOrElse { "Error: ${it.message}" }
+
+        OutlinedTextField(
+            value = input,
+            onValueChange = { input = it },
+            label = { Text("Pertanyaan") }
+        )
+
+        Button(
+            enabled = input.isNotBlank(),
+            onClick = {
+                promptPreview = buildPrompt(input)
+                scope.launch {
+                    answer = mockRepository.ask(promptPreview)
+                        .getOrElse { "Error: ${it.message}" }
+                }
             }
-        }) {
+        ) {
             Text("Kirim (dengan System Instruction)")
         }
 
         Text("Prompt yang dikirim ke AI:")
         Text(promptPreview.ifBlank { "(belum dikirim)" })
+
         Text("Jawaban AI (mock):")
         Text(answer.ifBlank { "(belum ada jawaban)" })
     }

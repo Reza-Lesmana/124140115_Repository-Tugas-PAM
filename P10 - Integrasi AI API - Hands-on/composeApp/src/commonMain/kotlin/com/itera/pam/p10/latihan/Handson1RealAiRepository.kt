@@ -14,11 +14,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.itera.pam.p10.AiRepository
-import com.itera.pam.p10.GEMINI_API_KEY
 import com.itera.pam.p10.GEMINI_BASE_URL
 import com.itera.pam.p10.GEMINI_MODEL
+import com.itera.pam.p10.getGeminiApiKey
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -31,7 +36,7 @@ import kotlinx.serialization.json.Json
 // Bentuk request Gemini (POST, JSON):
 //   { "contents": [ { "parts": [ { "text": "<prompt>" } ] } ] }
 // Bentuk response (disederhanakan):
-//   { "candidates": [ { "content": { "parts": [ { "text": "<jawaban>" } ] } } ] }
+//   { "candidates": [ { "content": { "parts": [ { "text": "<jawaban>" } ] } ] } }
 
 @Serializable
 data class GeminiPart(val text: String)
@@ -53,7 +58,8 @@ class RealAiRepository(
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }
-    }
+    },
+    private val apiKey: String = getGeminiApiKey()
 ) : AiRepository {
 
     override suspend fun ask(prompt: String): Result<String> {
@@ -73,31 +79,88 @@ class RealAiRepository(
         // TODO 5: Bungkus semuanya dalam try/catch, kembalikan Result.failure(e)
         //   kalau terjadi exception (mis. HTTP error, network error)
 
-        return Result.failure(NotImplementedError("Lengkapi TODO 1-5 di RealAiRepository.ask()"))
+        return try {
+            if (apiKey.isBlank()) {
+                throw IllegalStateException(
+                    "API key Gemini belum diatur. Periksa local.properties"
+                )
+            }
+
+            val requestBody = GeminiRequest(
+                contents = listOf(
+                    GeminiContent(
+                        parts = listOf(GeminiPart(prompt))
+                    )
+                )
+            )
+
+            val response = client.post(
+                "$GEMINI_BASE_URL/$GEMINI_MODEL:generateContent?key=$apiKey"
+            ) {
+                contentType(ContentType.Application.Json)
+                setBody(requestBody)
+            }
+
+            val geminiResponse = response.body<GeminiResponse>()
+
+            val answer = geminiResponse.candidates
+                ?.firstOrNull()
+                ?.content
+                ?.parts
+                ?.firstOrNull()
+                ?.text
+
+            if (answer.isNullOrBlank()) {
+                throw Exception(
+                    "Tidak ada jawaban dari Gemini (mungkin kena safety filter)"
+                )
+            }
+
+            Result.success(answer)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 }
 
 @Composable
 fun Handson1Screen() {
-    var input by remember { mutableStateOf("Apa itu Kotlin Multiplatform? Jawab singkat.") }
+    var input by remember {
+        mutableStateOf("Apa itu Kotlin Multiplatform? Jawab singkat.")
+    }
     var result by remember { mutableStateOf("(belum ada jawaban)") }
+    var isLoading by remember { mutableStateOf(false) }
+
     val scope = rememberCoroutineScope()
     val repository = remember { RealAiRepository() }
 
     Column(modifier = Modifier.padding(16.dp)) {
         Text("Hands-on 1: Panggil Gemini API")
-        Text("Butuh GEMINI_API_KEY asli di ApiConfig.kt — sebelum itu diisi, tombol ini akan gagal (itu wajar, lihat README bagian Troubleshooting).")
-        OutlinedTextField(value = input, onValueChange = { input = it }, label = { Text("Pertanyaan") })
-        Button(onClick = {
-            scope.launch {
-                result = repository.ask(input).fold(
-                    onSuccess = { it },
-                    onFailure = { "Error: ${it.message}" }
-                )
+        Text("Butuh GEMINI_API_KEY asli di local.properties.")
+
+        OutlinedTextField(
+            value = input,
+            onValueChange = { input = it },
+            label = { Text("Pertanyaan") },
+            enabled = !isLoading
+        )
+
+        Button(
+            enabled = input.isNotBlank() && !isLoading,
+            onClick = {
+                scope.launch {
+                    isLoading = true
+                    result = repository.ask(input).fold(
+                        onSuccess = { it },
+                        onFailure = { "Error: ${it.message}" }
+                    )
+                    isLoading = false
+                }
             }
-        }) {
-            Text("Tanya AI (Real)")
+        ) {
+            Text(if (isLoading) "Memproses..." else "Tanya AI (Real)")
         }
+
         Text(result)
     }
 }
